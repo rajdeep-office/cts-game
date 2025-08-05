@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Office Employee Gaming Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(120deg, #b2fefa 0%, #0ed2f7 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            margin-top: 30px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #003366;
+        }
+        .games-container {
+            display: flex;
+            gap: 50px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .game-card {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+            padding: 24px 30px;
+            text-align: center;
+            width: 300px;
+            transition: transform 0.15s;
+        }
+        .game-card:hover {
+            transform: translateY(-5px) scale(1.03);
+        }
+        .game-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #006699;
+            margin-bottom: 10px;
+        }
+        .game-area {
+            margin: 23px 0 10px 0;
+            min-height: 65px;
+        }
+        .btn {
+            background: #0099ff;
+            border: none;
+            color: #fff;
+            font-size: 1rem;
+            padding: 9px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 7px 0 7px;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #005fa3;
+        }
+        .score, .message {
+            font-size: 1.1rem;
+            color: #444;
+            margin-top: 6px;
+        }
+        footer {
+            margin: 40px 0 10px 0;
+            color: #003366;
+            text-align: center;
+            font-size: 1rem;
+        }
+        @media (max-width: 900px) {
+            .games-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>🎮 Office Employee Gaming Page 🎲</header>
+    <div class="games-container">
+        <!-- Guess the Number -->
+        <div class="game-card" id="guess-game">
+            <div class="game-title">Guess the Number</div>
+            <div class="game-area">
+                <input id="guess-input" type="number" min="1" max="100" placeholder="1-100" style="width: 60px;">
+                <button class="btn" onclick="playGuess()">Guess</button>
+                <div class="message" id="guess-message"></div>
+                <div class="score" id="guess-score"></div>
+            </div>
+            <button class="btn" onclick="resetGuess()">Reset</button>
+        </div>
+        <!-- Rock Paper Scissors -->
+        <div class="game-card" id="rps-game">
+            <div class="game-title">Rock Paper Scissors</div>
+            <div class="game-area">
+                <button class="btn" onclick="playRPS('rock')">✊</button>
+                <button class="btn" onclick="playRPS('paper')">✋</button>
+                <button class="btn" onclick="playRPS('scissors')">✌️</button>
+                <div class="message" id="rps-message"></div>
+                <div class="score" id="rps-score"></div>
+            </div>
+            <button class="btn" onclick="resetRPS()">Reset</button>
+        </div>
+        <!-- Simple Memory Game -->
+        <div class="game-card" id="memory-game">
+            <div class="game-title">Memory Flip</div>
+            <div class="game-area" id="memory-grid" style="display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;"></div>
+            <div class="score" id="memory-score"></div>
+            <button class="btn" onclick="resetMemory()">Reset</button>
+        </div>
+    </div>
+    <footer>
+        Enjoy, compete, and take a healthy break!<br>
+        &copy; 2025 Office Gaming Page
+    </footer>
+    <script>
+        /* Guess the Number Game */
+        let guessNumber = Math.floor(Math.random() * 100) + 1;
+        let guessAttempts = 0;
+        function playGuess() {
+            const input = document.getElementById('guess-input');
+            const msg = document.getElementById('guess-message');
+            const score = document.getElementById('guess-score');
+            let guess = parseInt(input.value, 10);
+            if (!guess || guess < 1 || guess > 100) {
+                msg.textContent = "Please enter a number (1-100).";
+                return;
+            }
+            guessAttempts++;
+            if (guess === guessNumber) {
+                msg.textContent = `🎉 Correct! The number was ${guessNumber}.`;
+                score.textContent = `Attempts: ${guessAttempts}`;
+                input.disabled = true;
+            } else if (guess < guessNumber) {
+                msg.textContent = "Too low! Try again.";
+            } else {
+                msg.textContent = "Too high! Try again.";
+            }
+        }
+        function resetGuess() {
+            guessNumber = Math.floor(Math.random() * 100) + 1;
+            guessAttempts = 0;
+            document.getElementById('guess-message').textContent = '';
+            document.getElementById('guess-score').textContent = '';
+            document.getElementById('guess-input').value = '';
+            document.getElementById('guess-input').disabled = false;
+        }
+
+        /* Rock Paper Scissors */
+        let rpsScore = {win: 0, lose: 0, tie: 0};
+        function playRPS(player) {
+            const choices = ['rock','paper','scissors'];
+            const ai = choices[Math.floor(Math.random()*3)];
+            let result = '';
+            if (player === ai) {
+                result = "It's a Tie!";
+                rpsScore.tie++;
+            } else if (
+                (player === 'rock' && ai === 'scissors') ||
+                (player === 'paper' && ai === 'rock') ||
+                (player === 'scissors' && ai === 'paper')
+            ) {
+                result = "You Win!";
+                rpsScore.win++;
+            } else {
+                result = "You Lose!";
+                rpsScore.lose++;
+            }
+            document.getElementById('rps-message').textContent = `You: ${player} | AI: ${ai} → ${result}`;
+            document.getElementById('rps-score').textContent = 
+                `Wins: ${rpsScore.win} | Losses: ${rpsScore.lose} | Ties: ${rpsScore.tie}`;
+        }
+        function resetRPS() {
+            rpsScore = {win: 0, lose: 0, tie: 0};
+            document.getElementById('rps-message').textContent = '';
+            document.getElementById('rps-score').textContent = '';
+        }
+
+        /* Simple Memory Flip Game */
+        let memGrid = [];
+        let memFlipped = [];
+        let memMatched = [];
+        let memTries = 0;
+        function setupMemory() {
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            const emotes = ['🦄','🍕','⚽','🚗','🍔','🎩','🐧','🌟'];
+            memGrid = [...emotes, ...emotes].sort(()=>Math.random()-0.5);
+            memFlipped = [];
+            memMatched = [];
+            memTries = 0;
+            for (let i=0; i<16; i++) {
+                const card = document.createElement('button');
+                card.className = 'btn';
+                card.style.width = '40px';
+                card.style.height = '40px';
+                card.style.fontSize = '1.3rem';
+                card.dataset.idx = i;
+                card.onclick = function() {flipCard(i)};
+                card.textContent = "❓";
+                grid.appendChild(card);
+            }
+            document.getElementById('memory-score').textContent = '';
+        }
+        function flipCard(idx) {
+            if (memMatched.includes(idx) || memFlipped.includes(idx)) return;
+            const grid = document.getElementById('memory-grid');
+            const cards = grid.getElementsByTagName('button');
+            cards[idx].textContent = memGrid[idx];
+            memFlipped.push(idx);
+            if (memFlipped.length === 2) {
+                memTries++;
+                setTimeout(()=>{
+                    const [a,b] = memFlipped;
+                    if (memGrid[a] === memGrid[b]) {
+                        memMatched.push(a,b);
+                        cards[a].style.background = "#b2fefa";
+                        cards[b].style.background = "#b2fefa";
+                    } else {
+                        cards[a].textContent = "❓";
+                        cards[b].textContent = "❓";
+                    }
+                    memFlipped = [];
+                    if (memMatched.length === 16) {
+                        document.getElementById('memory-score').textContent = `🎉 You matched all pairs in ${memTries} tries!`;
+                    }
+                }, 800);
+            }
+        }
+        function resetMemory() {
+            setupMemory();
+        }
+        // Initialize page
+        setupMemory();
+    </script>
+</body>
+</html>
